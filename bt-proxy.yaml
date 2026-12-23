@@ -1,80 +1,36 @@
-# ESPHome Bluetooth proxy for a generic 30-pin classic ESP32 dev board
-# (ESP32-WROOM-32, 4 MB flash, USB-C, CH340C serial).
-#
-# Dumb proxy only: forwards BLE advertisements to Home Assistant and
-# relays active GATT connections (connect / read / write / notify) over
-# Wi-Fi via the ESPHome API. It knows nothing about any device protocol;
-# Home Assistant integrations speak the protocols.
-#
-# First flash: copy secrets.yaml.example to secrets.yaml, fill it in,
-# then flash over USB (ESPHome dashboard, `esphome run bt-proxy.yaml`,
-# or web.esphome.io with a compiled binary). Later updates go over OTA.
-#
-# Connection slots: 4 active connections. ESPHome's default is 3 and
-# the recommended maximum is 5; 4 leaves room for e.g. a treadmill
-# (1 permanent slot) + a label printer (1 slot while printing) + two
-# spare active-connect sensors. Passive advertisement-only sensors do
-# not consume slots. If the board proves unstable, drop both numbers
-# below to 3.
-
-substitutions:
-  name: bt-proxy-1
-  friendly_name: Bluetooth Proxy 1
-
+# Bluetooth proxy for Home Assistant.
+# This matches the config deployed on the bt-proxy device in the
+# ESPHome Device Builder (flashed 2026-12-23). Sensors/telemetry
+# will be added on a later flash.
 esphome:
-  name: ${name}
-  friendly_name: ${friendly_name}
+  name: bt-proxy
+  friendly_name: BT Proxy
+  min_version: 2026.4.0
+  name_add_mac_suffix: false
 
 esp32:
-  board: esp32dev
+  variant: esp32
   framework:
     type: esp-idf
 
+# Enable logging
 logger:
 
+# Enable Home Assistant API
 api:
-  encryption:
-    key: !secret api_encryption_key
 
+# Allow Over-The-Air updates
 ota:
   - platform: esphome
-    password: !secret ota_password
 
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-  # Fallback hotspot if Wi-Fi is unreachable, for reconfiguration.
-  ap:
-    ssid: "${friendly_name} Fallback"
-    password: !secret fallback_ap_password
 
-captive_portal:
-
+# Bluetooth proxy (added 2026-12-23)
 esp32_ble:
   max_connections: 4
-
-esp32_ble_tracker:
 
 bluetooth_proxy:
   active: true
   connection_slots: 4
-
-# Heap telemetry, to verify the 4-slot configuration is stable in
-# Home Assistant after flashing.
-debug:
-  update_interval: 60s
-
-binary_sensor:
-  - platform: status
-    name: Status
-
-sensor:
-  - platform: wifi_signal
-    name: WiFi Signal
-    update_interval: 60s
-  - platform: uptime
-    name: Uptime
-
-button:
-  - platform: restart
-    name: Restart

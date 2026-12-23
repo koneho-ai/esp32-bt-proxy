@@ -13,8 +13,9 @@ speak each device's protocol (e.g. a treadmill, a label printer).
   `esp32_ble.max_connections` and `bluetooth_proxy.connection_slots`
   if the board proves unstable.
 - `secrets.yaml.example` — copy to `secrets.yaml` (gitignored) and fill
-  in Wi-Fi credentials, the API encryption key, OTA password and
-  fallback AP password.
+  in the Wi-Fi credentials. This matches the config deployed on the
+  `bt-proxy` device in the ESPHome Device Builder (2026-12-23);
+  sensors/telemetry will be added on a later flash.
 
 ## Flashing
 
@@ -36,5 +37,5 @@ in range start appearing for discovery by their integrations.
 
 Put the board within BLE range of the devices it should proxy, away
 from routers and metal enclosures. One proxy covers one area; add more
-proxies (rename via the `name` substitution) and Home Assistant
+proxies (rename via `esphome.name`) and Home Assistant
 automatically connects through whichever hears a device best.
